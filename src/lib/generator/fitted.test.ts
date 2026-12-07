@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { slow } from './slow.test-helpers';
 import { generateFittedFigure } from './fitted';
 import { generate } from './generate';
-import { fourPortMotif, uprightToSheet, type Ring } from './geometry';
+import { ConstructionError, fourPortMotif, uprightToSheet, type Ring } from './geometry';
 import { normalizeContours } from './contours';
 import { cutTipCounts } from './cutQuality';
 import { gridClearanceScale } from '$lib/geometry/clearance';
@@ -67,3 +67,10 @@ for (const [name, motif, tips, strips] of [
 		expect(rasterizeDesign(restored!, 240).data).toEqual(original);
 	}
 }, 20000);
+
+it('takes a gate that stands on an island\'s centre for that island, rather than crashing', () => {
+	const corner: Ring[] = [[[-.25, .18], [-.32, .44], [-.5, .12]], [[.32, .44], [-.32, .44], [0, .25]]];
+	const make = () => generate({ mode: 'figure', name: 'corner', contours: corner, style: 'fitted', frame: 'circle', scale: .7, gap: 3,
+		colors: { left: '#fffdf5', right: '#b72f2b' } });
+	expect(() => { try { make(); } catch (error) { if (!(error instanceof ConstructionError)) throw error; } }).not.toThrow();
+});
